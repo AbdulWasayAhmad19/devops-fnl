@@ -42,7 +42,7 @@ spec:
     spec:
       containers:
         - name: postgres
-          image: DOCKERHUB_USERNAME/student-reg-db:latest
+          image: wasay12005/student-reg-db:latest
           imagePullPolicy: Always
           ports:
             - containerPort: 5432

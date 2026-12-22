@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: DOCKERHUB_USERNAME/student-reg-frontend:latest
+          image: wasay12005/student-reg-frontend:latest
           imagePullPolicy: Always
           ports:
             - containerPort: 80
