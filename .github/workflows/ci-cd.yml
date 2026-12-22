@@ -124,7 +124,7 @@ jobs:
 
       - name: Smoke test (frontend -> backend -> database)
         run: |
-          kubectl -n student-app port-forward svc/frontend 8080:80 &
+          kubectl -n student-app port-forward svc/frontend 8080:30080 &
           sleep 5
           curl -fsS http://localhost:8080/ | grep -q "Student Registration"
           curl -fsS http://localhost:8080/api/health | tee /dev/stderr | grep -q '"database":"connected"'
