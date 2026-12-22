@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Registration Form</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">SR</span>
+        <div>
+          <h1 id="page-title">Student Registration</h1>
+          <p class="brand-sub">DevOps for Cloud Computing &middot; CSC418</p>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Main">
+        <a href="#register" id="nav-register" class="nav-link active">Register</a>
+        <a href="#students" id="nav-students" class="nav-link">Students</a>
+      </nav>
+      <span id="api-status" class="status status-pending" role="status">Checking API&hellip;</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Registration form -->
+    <section id="register-section" class="card">
+      <h2 id="form-title">Register a student</h2>
+      <p class="muted">Fields marked * are required.</p>
+
+      <div id="form-message" class="message" role="alert" hidden></div>
+
+      <form id="student-form" novalidate>
+        <div class="grid">
+          <div class="field">
+            <label for="full_name">Full name *</label>
+            <input type="text" id="full_name" name="full_name" autocomplete="name" placeholder="Ali Khan">
+            <small class="error" id="error-full_name"></small>
+          </div>
+
+          <div class="field">
+            <label for="reg_no">Registration number *</label>
+            <input type="text" id="reg_no" name="reg_no" placeholder="FA23-BCS-001">
+            <small class="error" id="error-reg_no"></small>
+          </div>
+
+          <div class="field">
+            <label for="email">Email *</label>
+            <input type="email" id="email" name="email" autocomplete="email" placeholder="ali@example.com">
+            <small class="error" id="error-email"></small>
+          </div>
+
+          <div class="field">
+            <label for="phone">Phone *</label>
+            <input type="tel" id="phone" name="phone" autocomplete="tel" placeholder="03001234567">
+            <small class="error" id="error-phone"></small>
+          </div>
+
+          <div class="field">
+            <label for="department">Department *</label>
+            <select id="department" name="department">
+              <option value="">Select department</option>
+              <option>Computer Science</option>
+              <option>Software Engineering</option>
+              <option>Electrical Engineering</option>
+              <option>Business Administration</option>
+              <option>Mathematics</option>
+            </select>
+            <small class="error" id="error-department"></small>
+          </div>
+
+          <div class="field">
+            <label for="semester">Semester *</label>
+            <select id="semester" name="semester">
+              <option value="">Select semester</option>
+              <option>1</option><option>2</option><option>3</option><option>4</option>
+              <option>5</option><option>6</option><option>7</option><option>8</option>
+            </select>
+            <small class="error" id="error-semester"></small>
+          </div>
+
+          <div class="field">
+            <label for="gender">Gender *</label>
+            <select id="gender" name="gender">
+              <option value="">Select gender</option>
+              <option>Male</option>
+              <option>Female</option>
+              <option>Other</option>
+            </select>
+            <small class="error" id="error-gender"></small>
+          </div>
+
+          <div class="field">
+            <label for="dob">Date of birth *</label>
+            <input type="date" id="dob" name="dob">
+            <small class="error" id="error-dob"></small>
+          </div>
+
+          <div class="field field-wide">
+            <label for="address">Address</label>
+            <textarea id="address" name="address" rows="2" placeholder="House, street, city"></textarea>
+            <small class="error" id="error-address"></small>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" id="submit-btn" class="btn btn-primary">Register student</button>
+          <button type="button" id="reset-btn" class="btn btn-ghost">Clear form</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Student list -->
+    <section id="students-section" class="card" hidden>
+      <div class="list-head">
+        <div>
+          <h2>Registered students</h2>
+          <p class="muted"><span id="student-count">0</span> student(s) found</p>
+        </div>
+        <input type="search" id="search" placeholder="Search name, reg. no or email" aria-label="Search students">
+      </div>
+
+      <div id="list-message" class="message" role="alert" hidden></div>
+
+      <div class="table-wrap">
+        <table id="students-table">
+          <thead>
+            <tr>
+              <th>Reg. no</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Department</th>
+              <th>Sem.</th>
+              <th>Gender</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="students-body"></tbody>
+        </table>
+      </div>
+      <p id="empty-state" class="muted empty" hidden>No students registered yet.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">Student Registration Form &middot; Frontend (nginx) &rarr; Backend (Express) &rarr; Database (PostgreSQL)</div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+name: CI/CD Pipeline
+
+# Task B2: runs on every push and pull request to main
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+
+jobs:
+  # ---------- Stage 1: build frontend + backend ----------
+  build:
+    name: Build (frontend + backend)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Build backend
+        working-directory: backend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build frontend
+        run: |
+          node --check frontend/src/app.js
+          docker build -t student-reg-frontend:ci ./frontend
+          docker run --rm student-reg-frontend:ci nginx -t
+
+  # ---------- Stage 2: automated tests ----------
+  test:
+    name: Automated tests
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Run backend unit and API tests
+        working-directory: backend
+        run: |
+          npm ci
+          npm test
+
+  # ---------- Stage 3: build Docker images and push to Docker Hub ----------
+  docker:
+    name: Docker build and push
+    runs-on: ubuntu-latest
+    needs: test
+    if: github.event_name == 'push'
+    strategy:
+      matrix:
+        include:
+          - service: frontend
+            context: ./frontend
+          - service: backend
+            context: ./backend
+          - service: db
+            context: ./database
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push ${{ matrix.service }}
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          push: true
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/student-reg-${{ matrix.service }}:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/student-reg-${{ matrix.service }}:${{ github.sha }}
+
+  # ---------- Stage 4: deploy to Kubernetes ----------
+  deploy:
+    name: Deploy to Kubernetes
+    runs-on: ubuntu-latest
+    needs: docker
+    if: github.event_name == 'push'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create Kubernetes cluster (kind)
+        uses: helm/kind-action@v1
+        with:
+          cluster_name: student-cluster
+
+      - name: Point manifests at the pushed images
+        run: sed -i "s|DOCKERHUB_USERNAME/|${DOCKERHUB_USERNAME}/|g" k8s/*.yaml
+
+      - name: Apply manifests
+        run: kubectl apply -f k8s/
+
+      - name: Wait for rollout
+        run: |
+          kubectl -n student-app rollout status deployment/db --timeout=180s
+          kubectl -n student-app rollout status deployment/backend --timeout=180s
+          kubectl -n student-app rollout status deployment/frontend --timeout=180s
+
+      - name: Show cluster state
+        if: always()
+        run: |
+          kubectl -n student-app get pods -o wide
+          kubectl -n student-app get svc
+
+      - name: Smoke test (frontend -> backend -> database)
+        run: |
+          kubectl -n student-app port-forward svc/frontend 8080:80 &
+          sleep 5
+          curl -fsS http://localhost:8080/ | grep -q "Student Registration"
+          curl -fsS http://localhost:8080/api/health | tee /dev/stderr | grep -q '"database":"connected"'
+          curl -fsS http://localhost:8080/api/students

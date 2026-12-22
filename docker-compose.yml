@@ -1,0 +1,60 @@
+name: student-registration
+
+services:
+  db:
+    build: ./database
+    image: ${DOCKERHUB_USERNAME:-local}/student-reg-db:latest
+    container_name: student-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: studentdb
+      POSTGRES_USER: student_admin
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-student_pass}
+    volumes:
+      - db_data:/var/lib/postgresql/data        # persists database data
+    networks:
+      - student-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U student_admin -d studentdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    image: ${DOCKERHUB_USERNAME:-local}/student-reg-backend:latest
+    container_name: student-backend
+    restart: unless-stopped
+    environment:
+      PORT: 5000
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: studentdb
+      DB_USER: student_admin
+      DB_PASSWORD: ${DB_PASSWORD:-student_pass}
+    ports:
+      - "5000:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - student-net
+
+  frontend:
+    build: ./frontend
+    image: ${DOCKERHUB_USERNAME:-local}/student-reg-frontend:latest
+    container_name: student-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - student-net
+
+networks:
+  student-net:
+    driver: bridge
+
+volumes:
+  db_data:

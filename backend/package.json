@@ -1,0 +1,23 @@
+{
+  "name": "student-registration-backend",
+  "version": "1.0.0",
+  "description": "REST API for the Student Registration Form project",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "build": "node --check src/server.js && node --check src/app.js && node --check src/db.js && node --check src/validate.js",
+    "test": "jest --verbose"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "supertest": "^7.0.0"
+  },
+  "jest": {
+    "testEnvironment": "node"
+  }
+}
