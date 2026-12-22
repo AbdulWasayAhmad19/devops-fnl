@@ -4,7 +4,7 @@ import pytest
 from selenium import webdriver
 
 # Docker Compose serves the app on 3000; for Kubernetes use
-#   $env:BASE_URL = "http://localhost:30080"
+#   $env:BASE_URL = "http://localhost"
 BASE_URL = os.environ.get("BASE_URL", "http://localhost:3000").rstrip("/")
 
 

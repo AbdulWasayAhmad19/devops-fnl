@@ -68,12 +68,12 @@ kubectl -n student-app get pods      # screenshot
 kubectl -n student-app get svc       # screenshot
 ```
 
-Open http://localhost:30080 (or `http://<your-local-IP>:30080`; find your IP with `ipconfig`).
+Open http://localhost (or `http://<your-local-IP>`; find your IP with `ipconfig`).
 
 The header badge "API online · DB connected" shows that the frontend reaches the backend and the backend reaches the database. You can also check it with:
 
 ```powershell
-curl.exe http://localhost:30080/api/health
+curl.exe http://localhost/api/health
 kubectl -n student-app logs deploy/backend     # "Database connected and schema ready."
 ```
 
@@ -87,7 +87,7 @@ Requires Google Chrome. Selenium downloads the driver itself.
 cd selenium-tests
 pip install -r requirements.txt
 pytest -v --html=report.html --self-contained-html               # against Docker Compose (localhost:3000)
-$env:BASE_URL = "http://localhost:30080"; pytest -v               # against Kubernetes
+$env:BASE_URL = "http://localhost"; pytest -v               # against Kubernetes
 $env:HEADLESS = "0"; pytest -v                                    # watch the browser
 ```
 

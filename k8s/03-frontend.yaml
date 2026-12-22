@@ -28,7 +28,7 @@ spec:
             initialDelaySeconds: 3
             periodSeconds: 5
 ---
-# Exposes the app on the local IP: http://localhost:30080
+# Exposes the app on the local IP: http://localhost
 # (Docker Desktop publishes LoadBalancer services on localhost)
 apiVersion: v1
 kind: Service
@@ -40,6 +40,6 @@ spec:
   selector:
     app: frontend
   ports:
-    - port: 30080
+    - port: 80
       targetPort: 80
       nodePort: 30080
