@@ -34,7 +34,7 @@ jobs:
         run: |
           node --check frontend/src/app.js
           docker build -t student-reg-frontend:ci ./frontend
-          docker run --rm student-reg-frontend:ci nginx -t
+          docker run --rm --add-host backend:127.0.0.1 student-reg-frontend:ci nginx -t
 
   # ---------- Stage 2: automated tests ----------
   test:
