@@ -24,7 +24,21 @@
     students: document.getElementById('nav-students'),
   };
 
+  const TOKEN_KEY = 'student_app_token';
+  const authSection = document.getElementById('auth-section');
+  const appView = document.getElementById('app-view');
+  const mainNav = document.getElementById('main-nav');
+  const userBox = document.getElementById('user-box');
+  const userName = document.getElementById('user-name');
+  const loginForm = document.getElementById('login-form');
+  const signupForm = document.getElementById('signup-form');
+  const loginMessage = document.getElementById('login-message');
+  const signupMessage = document.getElementById('signup-message');
+  const tabLogin = document.getElementById('tab-login');
+  const tabSignup = document.getElementById('tab-signup');
+
   let editingId = null;
+  let token = localStorage.getItem(TOKEN_KEY);
 
   /* ---------- helpers ---------- */
 
@@ -74,10 +88,128 @@
   }
 
   async function request(path, options) {
-    const res = await fetch(API + path, options);
+    const opts = Object.assign({}, options);
+    opts.headers = Object.assign({}, opts.headers);
+    if (token) opts.headers.Authorization = 'Bearer ' + token;
+    const res = await fetch(API + path, opts);
     const body = res.status === 204 ? null : await res.json().catch(function () { return null; });
+    // The session expired or the token is invalid: go back to the login page
+    if (res.status === 401 && token && path.indexOf('/auth/') !== 0) {
+      logout('Your session has expired. Please log in again.');
+    }
     return { ok: res.ok, status: res.status, body: body };
   }
+
+  /* ---------- login / create account ---------- */
+
+  function showAuthTab(name) {
+    const signup = name === 'signup';
+    loginForm.hidden = signup;
+    signupForm.hidden = !signup;
+    tabLogin.classList.toggle('active', !signup);
+    tabSignup.classList.toggle('active', signup);
+  }
+
+  tabLogin.addEventListener('click', function () { showAuthTab('login'); });
+  tabSignup.addEventListener('click', function () { showAuthTab('signup'); });
+
+  function showLoggedOut(message) {
+    appView.hidden = true;
+    mainNav.hidden = true;
+    userBox.hidden = true;
+    authSection.hidden = false;
+    showAuthTab('login');
+    if (message) showMessage(loginMessage, message, false);
+  }
+
+  function showLoggedIn(user) {
+    authSection.hidden = true;
+    appView.hidden = false;
+    mainNav.hidden = false;
+    userBox.hidden = false;
+    userName.textContent = user.full_name;
+    hideMessage(loginMessage);
+    hideMessage(signupMessage);
+    showView(location.hash.replace('#', ''));
+  }
+
+  function startSession(data) {
+    token = data.token;
+    localStorage.setItem(TOKEN_KEY, token);
+    loginForm.reset();
+    signupForm.reset();
+    showLoggedIn(data.user);
+  }
+
+  function logout(message) {
+    token = null;
+    localStorage.removeItem(TOKEN_KEY);
+    showLoggedOut(message);
+  }
+
+  document.getElementById('logout-btn').addEventListener('click', function () { logout(); });
+
+  loginForm.addEventListener('submit', async function (event) {
+    event.preventDefault();
+    hideMessage(loginMessage);
+    const email = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value;
+    if (!email || !password) {
+      showMessage(loginMessage, 'Enter your email and password.', false);
+      return;
+    }
+    try {
+      const res = await request('/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email, password: password }),
+      });
+      if (res.ok) startSession(res.body);
+      else showMessage(loginMessage, (res.body && res.body.message) || 'Could not log in.', false);
+    } catch (err) {
+      showMessage(loginMessage, 'Could not reach the backend API.', false);
+    }
+  });
+
+  function setSignupErrors(errors) {
+    ['full_name', 'email', 'password', 'confirm'].forEach(function (name) {
+      const el = document.getElementById('signup-error-' + name);
+      el.textContent = errors[name] || '';
+      el.closest('.field').classList.toggle('invalid', Boolean(errors[name]));
+    });
+  }
+
+  signupForm.addEventListener('submit', async function (event) {
+    event.preventDefault();
+    hideMessage(signupMessage);
+    const data = {
+      full_name: document.getElementById('signup-name').value.trim(),
+      email: document.getElementById('signup-email').value.trim(),
+      password: document.getElementById('signup-password').value,
+    };
+    const errors = {};
+    if (data.full_name.length < 3) errors.full_name = 'Full name must be at least 3 characters.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) errors.email = 'Enter a valid email address.';
+    if (data.password.length < 6) errors.password = 'Password must be at least 6 characters.';
+    if (data.password !== document.getElementById('signup-confirm').value) errors.confirm = 'Passwords do not match.';
+    setSignupErrors(errors);
+    if (Object.keys(errors).length > 0) return;
+    try {
+      const res = await request('/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      if (res.ok) {
+        startSession(res.body);
+      } else {
+        setSignupErrors((res.body && res.body.errors) || {});
+        showMessage(signupMessage, (res.body && res.body.message) || 'Could not create the account.', false);
+      }
+    } catch (err) {
+      showMessage(signupMessage, 'Could not reach the backend API.', false);
+    }
+  });
 
   /* ---------- navigation ---------- */
 
@@ -91,7 +223,7 @@
   }
 
   window.addEventListener('hashchange', function () {
-    showView(location.hash.replace('#', ''));
+    if (token) showView(location.hash.replace('#', ''));
   });
 
   /* ---------- API status ---------- */
@@ -242,6 +374,20 @@
 
   /* ---------- start ---------- */
 
-  checkHealth();
-  showView(location.hash.replace('#', ''));
+  async function start() {
+    checkHealth();
+    if (!token) {
+      showLoggedOut();
+      return;
+    }
+    try {
+      const res = await request('/auth/me');
+      if (res.ok) showLoggedIn(res.body);
+      else logout();
+    } catch (err) {
+      showLoggedOut('Could not reach the backend API.');
+    }
+  }
+
+  start();
 })();

@@ -8,6 +8,7 @@ stringData:
   POSTGRES_DB: studentdb
   POSTGRES_USER: student_admin
   POSTGRES_PASSWORD: student_pass
+  JWT_SECRET: k8s-student-app-token-secret
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim

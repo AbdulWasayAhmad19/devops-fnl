@@ -13,6 +13,15 @@ CREATE TABLE IF NOT EXISTS students (
     created_at  TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
 
+-- Accounts that can log in to the application (passwords are stored hashed)
+CREATE TABLE IF NOT EXISTS users (
+    id            SERIAL PRIMARY KEY,
+    full_name     VARCHAR(100) NOT NULL,
+    email         VARCHAR(120) NOT NULL UNIQUE,
+    password_hash VARCHAR(200) NOT NULL,
+    created_at    TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+);
+
 -- Sample rows so the list is not empty on first start
 INSERT INTO students (full_name, reg_no, email, phone, department, semester, gender, dob, address)
 VALUES

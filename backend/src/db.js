@@ -23,6 +23,15 @@ const CREATE_TABLE = `
     created_at  TIMESTAMPTZ  NOT NULL DEFAULT NOW()
   )`;
 
+const CREATE_USERS_TABLE = `
+  CREATE TABLE IF NOT EXISTS users (
+    id            SERIAL PRIMARY KEY,
+    full_name     VARCHAR(100) NOT NULL,
+    email         VARCHAR(120) NOT NULL UNIQUE,
+    password_hash VARCHAR(200) NOT NULL,
+    created_at    TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+  )`;
+
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Waits for the database to accept connections, then ensures the schema exists. */
@@ -30,6 +39,7 @@ async function init(retries = 30, delayMs = 2000) {
   for (let attempt = 1; attempt <= retries; attempt += 1) {
     try {
       await pool.query(CREATE_TABLE);
+      await pool.query(CREATE_USERS_TABLE);
       console.log('Database connected and schema ready.');
       return;
     } catch (err) {
@@ -93,7 +103,27 @@ async function deleteStudent(id) {
   return rowCount > 0;
 }
 
+async function createUser(u) {
+  const { rows } = await pool.query(
+    `INSERT INTO users (full_name, email, password_hash)
+     VALUES ($1, $2, $3)
+     RETURNING id, full_name, email`,
+    [u.full_name, u.email, u.password_hash]
+  );
+  return rows[0];
+}
+
+async function findUserByEmail(email) {
+  const { rows } = await pool.query(
+    'SELECT id, full_name, email, password_hash FROM users WHERE email = $1',
+    [email]
+  );
+  return rows[0] || null;
+}
+
 module.exports = {
+  createUser,
+  findUserByEmail,
   init,
   ping,
   listStudents,

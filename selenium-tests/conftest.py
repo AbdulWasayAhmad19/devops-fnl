@@ -1,4 +1,7 @@
+import json
 import os
+import time
+import urllib.request
 
 import pytest
 from selenium import webdriver
@@ -11,6 +14,24 @@ BASE_URL = os.environ.get("BASE_URL", "http://localhost:3000").rstrip("/")
 @pytest.fixture(scope="session")
 def base_url():
     return BASE_URL
+
+
+@pytest.fixture(scope="session")
+def account(base_url):
+    """Creates one login account for the whole test run through the backend API."""
+    data = {
+        "full_name": "Selenium Tester",
+        "email": f"selenium{int(time.time() * 1000)}@example.com",
+        "password": "Test@12345",
+    }
+    request = urllib.request.Request(
+        base_url + "/api/auth/register",
+        data=json.dumps(data).encode(),
+        headers={"Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(request, timeout=30) as response:
+        assert response.status == 201
+    return data
 
 
 @pytest.fixture()

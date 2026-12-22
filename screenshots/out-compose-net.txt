@@ -1,8 +1,0 @@
-$ docker network inspect student-registration_student-net
-student-frontend  172.19.0.4/16
-student-db  172.19.0.2/16
-student-backend  172.19.0.3/16
-
-$ docker volume ls
-DRIVER    VOLUME NAME
-local     student-registration_db_data

@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const db = require('./db');
 const { validateStudent, DEPARTMENTS } = require('./validate');
+const auth = require('./auth');
 
 const app = express();
 app.use(cors());
@@ -21,6 +22,12 @@ function parseId(req, res) {
 
 function handleDbError(err, res) {
   if (err.code === UNIQUE_VIOLATION) {
+    if (String(err.constraint || '').startsWith('users')) {
+      return res.status(409).json({
+        message: 'An account with this email already exists.',
+        errors: { email: 'This email already has an account.' },
+      });
+    }
     const field = String(err.constraint || '').includes('email') ? 'email' : 'reg_no';
     const label = field === 'email' ? 'email' : 'registration number';
     return res.status(409).json({
@@ -40,6 +47,50 @@ app.get('/api/health', async (req, res) => {
     res.status(503).json({ status: 'error', database: 'disconnected' });
   }
 });
+
+/* ---------- accounts: sign up and log in ---------- */
+
+app.post('/api/auth/register', async (req, res) => {
+  const { errors, value } = auth.validateAccount(req.body);
+  if (Object.keys(errors).length > 0) {
+    return res.status(400).json({ message: 'Validation failed.', errors });
+  }
+  try {
+    const user = await db.createUser({
+      full_name: value.full_name,
+      email: value.email,
+      password_hash: auth.hashPassword(value.password),
+    });
+    res.status(201).json({ token: auth.signToken(user), user });
+  } catch (err) {
+    handleDbError(err, res);
+  }
+});
+
+app.post('/api/auth/login', async (req, res) => {
+  const email = String((req.body && req.body.email) || '').trim().toLowerCase();
+  const password = String((req.body && req.body.password) || '');
+  if (!email || !password) {
+    return res.status(400).json({ message: 'Email and password are required.' });
+  }
+  try {
+    const found = await db.findUserByEmail(email);
+    if (!found || !auth.verifyPassword(password, found.password_hash)) {
+      return res.status(401).json({ message: 'Incorrect email or password.' });
+    }
+    const user = { id: found.id, full_name: found.full_name, email: found.email };
+    res.json({ token: auth.signToken(user), user });
+  } catch (err) {
+    handleDbError(err, res);
+  }
+});
+
+app.get('/api/auth/me', auth.requireAuth, (req, res) => {
+  res.json({ id: req.user.id, full_name: req.user.full_name, email: req.user.email });
+});
+
+// Everything under /api/students needs a logged-in user
+app.use('/api/students', auth.requireAuth);
 
 app.get('/api/departments', (req, res) => {
   res.json(DEPARTMENTS);

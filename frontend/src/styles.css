@@ -79,6 +79,27 @@ body {
 .status-ok { background: var(--success-bg); color: var(--success); }
 .status-error { background: var(--danger-bg); color: var(--danger); }
 
+/* Logged-in user */
+.user-box { display: flex; align-items: center; gap: 0.6rem; }
+.user-name { font-size: 0.9rem; font-weight: 600; }
+
+/* Login / create account */
+.auth-card { max-width: 440px; margin-inline: auto; }
+.auth-card .field { margin-bottom: 0.6rem; }
+.tabs { display: flex; gap: 0.4rem; margin-bottom: 1.1rem; border-bottom: 1px solid var(--border); }
+.tab {
+  font: inherit;
+  font-weight: 600;
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  padding: 0.5rem 0.9rem;
+  color: var(--muted);
+  cursor: pointer;
+}
+.tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+.tab:focus-visible { outline: 3px solid #93b4ff; outline-offset: 1px; }
+
 /* Cards */
 .card {
   background: var(--surface);

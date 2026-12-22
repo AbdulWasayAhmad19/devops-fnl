@@ -6,7 +6,9 @@
 | Backend/API | Node.js + Express REST API | `backend/` | 5000 |
 | Database | PostgreSQL 16 | `database/` | 5432 (internal only) |
 
-API: `GET /api/health`, `GET /api/students?search=`, `GET/PUT/DELETE /api/students/:id`, `POST /api/students`.
+API: `GET /api/health`, `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/students?search=`, `GET/PUT/DELETE /api/students/:id`, `POST /api/students`.
+
+**Login:** open the app, click **Create account**, and sign up with any email and a password of at least 6 characters. Accounts are stored in the `users` table with hashed passwords. The student routes need a logged-in user.
 
 ```
 backend/            Express API, Dockerfile, Jest tests
@@ -91,7 +93,7 @@ $env:BASE_URL = "http://localhost"; pytest -v               # against Kubernetes
 $env:HEADLESS = "0"; pytest -v                                    # watch the browser
 ```
 
-There are 7 test cases: homepage loads, frontend→backend→DB API response, empty-form validation, invalid email, registering a student so they appear in the list, navigation, and the delete button.
+There are 10 test cases: homepage loads and requires login, wrong password, login and logout, create account, frontend→backend→DB API response, empty-form validation, invalid email, registering a student so they appear in the list, navigation, and the delete button.
 
 ## Backend unit tests (local)
 

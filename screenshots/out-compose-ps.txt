@@ -1,5 +1,0 @@
-$ docker compose ps
-NAME               IMAGE                                                                     STATUS                    PORTS
-student-backend    local/student-reg-backend:latest                                          Up 52 minutes (healthy)   0.0.0.0:5000->5000/tcp, [::]:5000->5000/tcp
-student-db         sha256:bb05cd3357d0f01073977c728fdb279629b6392588cf2ac81e5ab818291dd9e3   Up 2 hours (healthy)      5432/tcp
-student-frontend   local/student-reg-frontend:latest                                         Up 52 minutes (healthy)   0.0.0.0:3000->80/tcp, [::]:3000->80/tcp
