@@ -2,7 +2,7 @@
 
 | Tier | Technology | Folder | Port |
 |---|---|---|---|
-| Frontend | HTML/CSS/JS served by nginx (proxies `/api` to the backend) | `frontend/` | 3000 (Compose), 30080 (Kubernetes) |
+| Frontend | HTML/CSS/JS served by nginx (proxies `/api` to the backend) | `frontend/` | 3000 (Compose), 80 (Kubernetes) |
 | Backend/API | Node.js + Express REST API | `backend/` | 5000 |
 | Database | PostgreSQL 16 | `database/` | 5432 (internal only) |
 
@@ -52,7 +52,7 @@ Screenshot: the **Actions** tab, showing the run with all stages green.
 2. Push the images to Docker Hub. The pipeline does this for you; to do it by hand:
 
 ```powershell
-$env:DOCKERHUB_USERNAME = "yourdockerhubname"
+$env:DOCKERHUB_USERNAME = "wasay12005"
 docker login
 docker compose build
 docker compose push
@@ -62,7 +62,7 @@ docker compose push
 
 ```powershell
 kubectl config use-context docker-desktop
-(Get-Content k8s\*.yaml -Raw) -replace 'DOCKERHUB_USERNAME', $env:DOCKERHUB_USERNAME | kubectl apply -f -
+kubectl apply -f k8s/
 kubectl -n student-app rollout status deployment/backend
 kubectl -n student-app get pods      # screenshot
 kubectl -n student-app get svc       # screenshot
